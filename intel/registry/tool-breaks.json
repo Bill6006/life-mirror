@@ -1,0 +1,157 @@
+{
+  "about": "Deliberate breaks of the registry’s own tools.",
+  "breaks": [
+    {
+      "id": "break.tool.ledger-rewrite",
+      "route": "route.tool.ledger",
+      "file": "intel/tools/ledger.mjs",
+      "find": "else if (at.hash !== retainedHead.hash) reasons.push(",
+      "replace": "else if (false) reasons.push(",
+      "removes": "detection of a rewritten history"
+    },
+    {
+      "id": "break.tool.ledger-orphan",
+      "route": "route.tool.ledger",
+      "file": "intel/tools/ledger.mjs",
+      "find": "if ((orphaned || retired) && !status.startsWith('closed')) status = 'pending'",
+      "replace": "if (false) status = 'pending'",
+      "removes": "an orphaned idea kept pending"
+    },
+    {
+      "id": "break.tool.ledger-join-verifies",
+      "route": "route.tool.ledger",
+      "file": "intel/tools/ledger.mjs",
+      "find": "  const join = { linked:",
+      "replace": "  if (subjects.every((s) => s.live)) status = 'verified'\n  const join = { linked:",
+      "removes": "a join that never verifies"
+    },
+    {
+      "id": "break.tool.release-rebuild",
+      "route": "route.tool.release",
+      "file": "intel/tools/release.mjs",
+      "find": "if (bytes === undefined || digestOf({ artifact: bytes }) !== verification.artifactDigest) {",
+      "replace": "if (bytes === undefined) {",
+      "removes": "the never-rebuild digest check"
+    },
+    {
+      "id": "break.tool.release-lock",
+      "route": "route.tool.release",
+      "file": "intel/tools/release.mjs",
+      "find": "if (w.lock && w.lock !== holder) return refuse(",
+      "replace": "if (false) return refuse(",
+      "removes": "the single promotion lock"
+    },
+    {
+      "id": "break.tool.release-worker-first",
+      "route": "route.tool.release",
+      "file": "intel/tools/release.mjs",
+      "find": "if (!workerOk) return refuse(",
+      "replace": "if (false) return refuse(",
+      "removes": "Worker first"
+    },
+    {
+      "id": "break.tool.release-superseded",
+      "route": "route.tool.release",
+      "file": "intel/tools/release.mjs",
+      "find": "if (w.site.pointer !== verification.predecessor && !rollbackOf) return refuse(",
+      "replace": "if (false) return refuse(",
+      "removes": "the superseded check"
+    },
+    {
+      "id": "break.tool.pin-record-digest",
+      "route": "route.tool.pin",
+      "file": "intel/tools/pin.mjs",
+      "find": "if (release !== pointer || digestOf(content) !== pointer) throw",
+      "replace": "if (release !== pointer) throw",
+      "removes": "the record digest check"
+    },
+    {
+      "id": "break.tool.pin-input-digest",
+      "route": "route.tool.pin",
+      "file": "intel/tools/pin.mjs",
+      "find": "if (got !== input.digest) throw",
+      "replace": "if (false) throw",
+      "removes": "the input digest check"
+    },
+    {
+      "id": "break.tool.extract-provenance-key",
+      "route": "route.tool.extract-boundary",
+      "file": "intel/tools/extract.mjs",
+      "find": "    const key = `${e.kind}|${e.from}|${e.to}|${e.provenance ?? ''}`",
+      "replace": "    const key = `${e.kind}|${e.from}|${e.to}`",
+      "removes": "provenance in the edge key"
+    },
+    {
+      "id": "break.tool.extract-adapter-ignored",
+      "route": "route.tool.extract-boundary",
+      "file": "intel/tools/extract.mjs",
+      "find": "return adapters.find((a) => a.function === nm && (!a.module || a.module === path)) ?? null",
+      "replace": "return null",
+      "removes": "the typed adapter"
+    },
+    {
+      "id": "break.tool.extract-unsorted",
+      "route": "route.tool.extract-determinism",
+      "file": "intel/tools/extract.mjs",
+      "find": ".sort(byKey((e) => `${e.kind}|${e.from}|${e.to}|${e.provenance ?? ''}`)),",
+      "replace": ",",
+      "removes": "the edges’ sort"
+    },
+    {
+      "id": "break.tool.learning-bytes",
+      "route": "route.tool.learning",
+      "file": "intel/tools/learning-diff.mjs",
+      "find": "const bytesSame = b.sha256 === c.sha256",
+      "replace": "const bytesSame = true",
+      "removes": "model-facing bytes"
+    },
+    {
+      "id": "break.tool.learning-qualified",
+      "route": "route.tool.learning",
+      "file": "intel/tools/learning-diff.mjs",
+      "find": "const vsQualified = diffOne(qualified, cand)",
+      "replace": "const vsQualified = diffOne(predecessor, cand)",
+      "removes": "the last qualified baseline"
+    },
+    {
+      "id": "break.tool.brief-tree-binding",
+      "route": "route.tool.brief",
+      "file": "intel/tools/brief.mjs",
+      "find": "if (treeDigest(tree.files) !== record.bound.tree) reasons.push(",
+      "replace": "if (false) reasons.push(",
+      "removes": "the brief’s binding to the tree"
+    },
+    {
+      "id": "break.tool.brief-paged-complete",
+      "route": "route.tool.brief",
+      "file": "intel/tools/brief.mjs",
+      "find": "pages.length > 1 ? 'paged' : 'complete'",
+      "replace": "'complete'",
+      "removes": "never complete when paged"
+    },
+    {
+      "id": "break.tool.brief-wrangler-harmless",
+      "route": "route.tool.brief",
+      "file": "intel/tools/brief.mjs",
+      "find": "return { class: 'unresolved', unresolved: 'the Worker’s vars and triggers are not extracted' }",
+      "replace": "return { class: 'docs', disposition: 'harmless' }",
+      "removes": "an unextracted input shown as unresolved"
+    },
+    {
+      "id": "break.tool.runner-typeerror-counts",
+      "route": "route.tool.runner",
+      "file": "intel/tools/breaks.mjs",
+      "find": "if (msgs.length === 0 || !msgs.every(isAssertion)) reasons.push(",
+      "replace": "if (msgs.length === 0) reasons.push(",
+      "removes": "counting only assertion failures"
+    },
+    {
+      "id": "break.tool.runner-must-stay-green",
+      "route": "route.tool.runner",
+      "file": "intel/tools/breaks.mjs",
+      "find": "for (const t of kept) if (t.status !== 'passed') reasons.push(",
+      "replace": "for (const t of kept) if (false) reasons.push(",
+      "removes": "good input kept green under a weakened checker"
+    }
+  ]
+}

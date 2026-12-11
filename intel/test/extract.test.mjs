@@ -37,8 +37,13 @@ describe('S1 item 1: determinism', () => {
   })
 
   it('sorts every record', () => {
+    const order = (list) => [...list].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0))
     const ids = withAdapter.nodes.map((n) => n.id)
-    expect(ids).toEqual([...ids].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)))
+    expect(ids).toEqual(order(ids))
+    // The edges too, by their full key, provenance included; and each edge's lines.
+    const keys = withAdapter.edges.map((e) => `${e.kind}|${e.from}|${e.to}|${e.provenance ?? ''}`)
+    expect(keys).toEqual(order(keys))
+    for (const e of withAdapter.edges) expect(e.lines).toEqual([...e.lines].sort((a, b) => a - b))
   })
 })
 

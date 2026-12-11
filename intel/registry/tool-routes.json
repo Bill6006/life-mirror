@@ -1,0 +1,179 @@
+{
+  "about": "The registry’s own tools, each guarded by its tests as a probe: every tool rule has a deliberate break that must turn its test red by assertion.",
+  "routes": [
+    {
+      "id": "route.tool.ledger",
+      "source": [
+        "intel/tools/ledger.mjs"
+      ],
+      "chain": [
+        "verifyLedger",
+        "standing"
+      ],
+      "sink": "an idea’s standing and the ledger’s integrity",
+      "conditions": "invented ideas",
+      "probe": {
+        "id": "probe.tool.ledger",
+        "file": "intel/test/ledger.test.mjs",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.ledger-rewrite",
+        "break.tool.ledger-orphan",
+        "break.tool.ledger-join-verifies"
+      ]
+    },
+    {
+      "id": "route.tool.release",
+      "source": [
+        "intel/tools/release.mjs"
+      ],
+      "chain": [
+        "promote",
+        "deployWorker"
+      ],
+      "sink": "what the site’s pointer names",
+      "conditions": "invented releases",
+      "probe": {
+        "id": "probe.tool.release",
+        "file": "intel/test/release.test.mjs",
+        "describe": "S1 item 5: release scenarios",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.release-rebuild",
+        "break.tool.release-lock",
+        "break.tool.release-worker-first",
+        "break.tool.release-superseded"
+      ]
+    },
+    {
+      "id": "route.tool.pin",
+      "source": [
+        "intel/tools/pin.mjs"
+      ],
+      "chain": [
+        "resolveRelease",
+        "readInput"
+      ],
+      "sink": "the bytes a task reads",
+      "conditions": "invented releases; the pinning checks are exercised in both the release scenarios (mixed content) and the pinning tests",
+      "probe": {
+        "id": "probe.tool.pin",
+        "file": "intel/test/release.test.mjs",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.pin-record-digest",
+        "break.tool.pin-input-digest"
+      ]
+    },
+    {
+      "id": "route.tool.extract-boundary",
+      "source": [
+        "intel/tools/extract.mjs"
+      ],
+      "chain": [
+        "adapterFor",
+        "addEdge"
+      ],
+      "sink": "the typed and unresolved reads at the Worker’s body",
+      "conditions": "the S1 tree",
+      "probe": {
+        "id": "probe.tool.extract-boundary",
+        "file": "intel/test/extract.test.mjs",
+        "describe": "S1 item 2: the typed boundary",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.extract-provenance-key",
+        "break.tool.extract-adapter-ignored"
+      ]
+    },
+    {
+      "id": "route.tool.extract-determinism",
+      "source": [
+        "intel/tools/extract.mjs"
+      ],
+      "chain": [
+        "extract",
+        "writeDerived"
+      ],
+      "sink": "the derived bytes",
+      "conditions": "the S1 tree",
+      "probe": {
+        "id": "probe.tool.extract-determinism",
+        "file": "intel/test/extract.test.mjs",
+        "describe": "S1 item 1: determinism",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.extract-unsorted"
+      ]
+    },
+    {
+      "id": "route.tool.learning",
+      "source": [
+        "intel/tools/learning-diff.mjs"
+      ],
+      "chain": [
+        "diffOne",
+        "learningDiff"
+      ],
+      "sink": "the learning diff",
+      "conditions": "invented Moves and card edits",
+      "probe": {
+        "id": "probe.tool.learning",
+        "file": "intel/test/learning.test.mjs",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.learning-bytes",
+        "break.tool.learning-qualified"
+      ]
+    },
+    {
+      "id": "route.tool.brief",
+      "source": [
+        "intel/tools/brief.mjs"
+      ],
+      "chain": [
+        "computeBrief",
+        "verifyBrief"
+      ],
+      "sink": "the brief, its status and its binding",
+      "conditions": "the four invented tasks",
+      "probe": {
+        "id": "probe.tool.brief",
+        "file": "intel/test/brief.test.mjs",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.brief-tree-binding",
+        "break.tool.brief-paged-complete",
+        "break.tool.brief-wrangler-harmless"
+      ]
+    },
+    {
+      "id": "route.tool.runner",
+      "source": [
+        "intel/tools/breaks.mjs"
+      ],
+      "chain": [
+        "classify"
+      ],
+      "sink": "whether a break counts",
+      "conditions": "invented reports",
+      "probe": {
+        "id": "probe.tool.runner",
+        "file": "intel/test/breaks.test.mjs",
+        "describe": "classify reads a report strictly",
+        "config": "intel/vitest.config.mjs"
+      },
+      "breaks": [
+        "break.tool.runner-typeerror-counts",
+        "break.tool.runner-must-stay-green"
+      ]
+    }
+  ]
+}

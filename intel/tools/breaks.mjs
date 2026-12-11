@@ -47,7 +47,8 @@ const norm = (p) => p.replace(/\\/g, '/')
 
 /** The probe's own tests in a Vitest JSON report. */
 function probeTests(file, probe) {
-  return (file.assertionResults ?? []).filter((t) => (probe.test ? t.fullName === probe.test : (t.ancestorTitles ?? [])[0] === probe.describe))
+  // A probe names one test, one top-level describe, or neither: then every test in its file is the probe.
+  return (file.assertionResults ?? []).filter((t) => (probe.test ? t.fullName === probe.test : probe.describe ? (t.ancestorTitles ?? [])[0] === probe.describe : true))
 }
 
 const isAssertion = (msg) => /^\s*AssertionError\b/.test(String(msg))

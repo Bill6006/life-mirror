@@ -157,4 +157,11 @@ describe('the real tables', () => {
     for (const b of t.breaks) expect(occurrences(readFileSync(join(ROOT, b.file), 'utf8'), b.find), b.id).toBe(1)
     for (const r of t.routes) expect(r.probe.mustStayGreen).toEqual(['checker.good'])
   })
+  it('the tools’ own tables agree, every tool has a break, and every break text occurs once', () => {
+    const t = loadTables(join(ROOT, 'intel/registry/tool-routes.json'), join(ROOT, 'intel/registry/tool-breaks.json'))
+    expect(t.problems).toEqual([])
+    expect(t.breaks).toHaveLength(19)
+    expect([...new Set(t.breaks.map((b) => b.file))].sort()).toEqual(['intel/tools/breaks.mjs', 'intel/tools/brief.mjs', 'intel/tools/extract.mjs', 'intel/tools/learning-diff.mjs', 'intel/tools/ledger.mjs', 'intel/tools/pin.mjs', 'intel/tools/release.mjs'])
+    for (const b of t.breaks) expect(occurrences(readFileSync(join(ROOT, b.file), 'utf8'), b.find), b.id).toBe(1)
+  })
 })

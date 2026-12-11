@@ -27,6 +27,10 @@ function genesisWorld() {
 }
 const candidate = (w, n, extra = {}) => ({ appSha: SHA(n), predecessor: w.site.pointer, artifact: `app-bytes-${n}`, inputs: [publish(SHA(n), 'src/library.json', `{"cards":["invented ${n}"]}`)], graph: G1, protocol: 1, gate: 'green', guardDigest: POLICY, baselines: BASE, ...extra })
 
+// A refusal's message, or a sentence that fails the match when the promise resolves: an assertion either way, never a
+// matcher's own error (a break counts only when its probe fails by assertion).
+const refusal = (p) => p.then(() => 'resolved without refusing', (e) => String(e?.message))
+
 describe('S1 item 5: release scenarios', () => {
   it('genesis is made once, explicitly; a missing pointer never makes one', () => {
     const w = world()
@@ -46,7 +50,7 @@ describe('S1 item 5: release scenarios', () => {
     // Before any Worker: refused, and nothing published.
     const early = promote(w, v)
     expect(early).toMatchObject({ ok: false })
-    expect(early.reason).toMatch(/the Worker goes first/)
+    expect(early).toMatchObject({ ok: false, reason: expect.stringMatching(/the Worker goes first/) })
     const before = w.site.pointer
     // A Worker that would stop serving the accepted protocol 1 is refused by the wrapper.
     expect(() => deployWorker(w, v, { version: 'w2-bad', supports: [2, 2] })).toThrow(/stop serving the accepted protocol 1/)
@@ -71,14 +75,14 @@ describe('S1 item 5: release scenarios', () => {
     expect(await readInput(t1.release, 'library.json', fetchText)).toBe('{"cards":["invented one"]}')
     // A mixed read: the old release's input entry pointed at the new commit's bytes.
     const mixed = { ...t1.release, inputs: [{ ...t1.release.inputs[0], sha: SHA(2) }] }
-    await expect(readInput(mixed, 'library.json', fetchText)).rejects.toThrow(/mixed or stale content is refused/)
+    expect(await refusal(readInput(mixed, 'library.json', fetchText))).toMatch(/mixed or stale content is refused/)
     // A record whose content does not match its name is refused.
     const forged = async (u) => (u === 'pointer' ? { release: w.site.pointer } : { ...records(u), appSha: SHA(9) })
-    await expect(resolveRelease(forged, { pointerUrl: 'pointer', recordUrl: (id) => id })).rejects.toThrow(/does not match its name/)
+    expect(await refusal(resolveRelease(forged, { pointerUrl: 'pointer', recordUrl: (id) => id }))).toMatch(/does not match its name/)
     // Offline: the cached pointer is used and the task is stale; with no cache, the bundled graph is used.
     const off = await resolveRelease(fetchJson, { pointerUrl: 'pointer', recordUrl: (id) => id, cached: { release: t1.release.release }, online: false })
     expect(off.stale).toBe(true)
-    await expect(resolveRelease(fetchJson, { pointerUrl: 'pointer', recordUrl: (id) => id, online: false })).rejects.toThrow(/bundled graph is used, and labelled/)
+    expect(await refusal(resolveRelease(fetchJson, { pointerUrl: 'pointer', recordUrl: (id) => id, online: false }))).toMatch(/bundled graph is used, and labelled/)
   })
 
   it('competing promotions: one wins under the lock; the other is superseded and must be verified again', () => {
@@ -87,12 +91,12 @@ describe('S1 item 5: release scenarios', () => {
     const b = verifyCandidate(w, candidate(w, 3))
     // B arrives while A holds the lock.
     w.lock = 'promoter-a'
-    expect(promote(w, b, { holder: 'promoter-b' }).reason).toMatch(/lock is held by promoter-a/)
+    expect(promote(w, b, { holder: 'promoter-b' })).toMatchObject({ ok: false, reason: expect.stringMatching(/lock is held by promoter-a/) })
     w.lock = null
     expect(promote(w, a).ok).toBe(true)
     const late = promote(w, b)
     expect(late.ok).toBe(false)
-    expect(late.reason).toMatch(/superseded/)
+    expect(late).toMatchObject({ ok: false, reason: expect.stringMatching(/superseded/) })
     const again = verifyCandidate(w, candidate(w, 3))
     expect(promote(w, again).ok).toBe(true)
     expect(w.receipts.filter((r) => r.kind === 'refusal')).toHaveLength(2)
@@ -103,7 +107,7 @@ describe('S1 item 5: release scenarios', () => {
     const v = verifyCandidate(w, candidate(w, 2, { protocol: 2, needsWorker: true }))
     expect(() => deployWorker(w, v, { version: 'w2', supports: [1, 2], fail: true })).toThrow(/deploy failed/)
     expect(w.worker.version).toBe('w1')
-    expect(promote(w, v).reason).toMatch(/Worker goes first/)
+    expect(promote(w, v)).toMatchObject({ ok: false, reason: expect.stringMatching(/Worker goes first/) })
     deployWorker(w, v, { version: 'w2', supports: [1, 2] })
     expect(promote(w, v).ok).toBe(true)
   })
@@ -115,7 +119,7 @@ describe('S1 item 5: release scenarios', () => {
     expect(cut.interrupted).toBe(true)
     expect(w.site.pointer).not.toBe(cut.record.release) // published, pointer not moved
     const next = verifyCandidate(w, candidate(w, 3))
-    expect(promote(w, next, { holder: 'promoter' }).reason).toMatch(/interrupted; reconcile it before anything else/)
+    expect(promote(w, next, { holder: 'promoter' })).toMatchObject({ ok: false, reason: expect.stringMatching(/interrupted; reconcile it before anything else/) })
     expect(reconcile(w)).toMatchObject({ reconciled: true, outcome: 'done' })
     expect(w.site.pointer).toBe(cut.record.release)
     // An interruption before publishing is closed as abandoned, the site unchanged.
@@ -130,7 +134,7 @@ describe('S1 item 5: release scenarios', () => {
     const w = genesisWorld()
     const v = verifyCandidate(w, candidate(w, 2))
     w.verified.set(v.artifactDigest, 'app-bytes-2, rebuilt')
-    expect(promote(w, v).reason).toMatch(/never rebuilt/)
+    expect(promote(w, v)).toMatchObject({ ok: false, reason: expect.stringMatching(/never rebuilt/) })
   })
 
   it('rollback with an old client and a pending task: a recorded promotion that keeps today\'s policy and the job\'s release', async () => {
@@ -156,7 +160,7 @@ describe('S1 item 5: release scenarios', () => {
     expect(w.worker.supports[0]).toBeLessThanOrEqual(1)
     // A Worker that dropped protocol 1 would make the same rollback refuse.
     w.worker = { ...w.worker, supports: [2, 2] }
-    expect(rollback(w, r1, { policy: NEW_POLICY, ratchetFloor: 41, storedSchema: 0 }).reason).toMatch(/no longer supports protocol 1/)
+    expect(rollback(w, r1, { policy: NEW_POLICY, ratchetFloor: 41, storedSchema: 0 })).toMatchObject({ ok: false, reason: expect.stringMatching(/no longer supports protocol 1/) })
   })
 
   it('a rename, a removal and a meaning revision under the same ID: each needs its record', () => {

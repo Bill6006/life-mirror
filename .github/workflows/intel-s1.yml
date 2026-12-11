@@ -20,7 +20,7 @@ jobs:
   s1:
     if: github.ref == 'refs/heads/intel-s1'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,6 +69,11 @@ jobs:
           node intel/tools/breaks.mjs --routes intel/registry/guard-routes.json --breaks intel/registry/guard-breaks.json --out intel/out/guard-breaks --all
           git diff --exit-code
 
+      - name: The tools' own deliberate breaks
+        run: |
+          node intel/tools/breaks.mjs --routes intel/registry/tool-routes.json --breaks intel/registry/tool-breaks.json --out intel/out/tool-breaks --all
+          git diff --exit-code
+
       - name: Keep the evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -80,4 +85,5 @@ jobs:
             intel/out/brief-eval/summary.json
             intel/out/breaks/summary.json
             intel/out/guard-breaks/summary.json
+            intel/out/tool-breaks/summary.json
           if-no-files-found: warn
