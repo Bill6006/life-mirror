@@ -1,0 +1,6 @@
+{
+  "about": "Extraction on the builder's Windows machine: two runs of node intel/tools/extract.mjs on the S1 branch, both giving the hashes in windows-HASHES.txt. Time is a measurement, not a pass mark.",
+  "node": "v22.18.0",
+  "os": "Windows 11 Pro 10.0.26300",
+  "runsMs": [10638, 12423]
+}

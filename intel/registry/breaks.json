@@ -1,0 +1,14 @@
+{
+  "about": "Each break is a patch that removes one influence on its route. The find text must occur exactly once in its file, or the runner refuses it as needing to be restated.",
+  "breaks": [
+    { "id": "break.forecast-width.fact", "route": "route.forecast-width", "file": "src/facts.ts", "find": "width: Math.round(t.forecast.hi - t.forecast.lo)", "replace": "width: Math.round(t.forecast.lo - t.forecast.lo)", "removes": "the bounds' influence on the width" },
+    { "id": "break.forecast-width.threshold", "route": "route.forecast-width", "file": "src/situations.ts", "find": "(num(x, 'width') ?? 0) >= 30 && ", "replace": "", "removes": "the width's influence on the selection" },
+    { "id": "break.direct-read.archived", "route": "route.direct-read", "file": "src/aimFlow.ts", "find": "db.aims.filter((a) => a.archivedAt === null)", "replace": "db.aims.filter(() => true)", "removes": "archivedAt's influence on the read" },
+    { "id": "break.worker-boundary.point", "route": "route.worker-boundary", "file": "worker/src/lookups.ts", "find": "{ point: Math.round(Number(b.point)), lo: Math.round(Number(b.lo)), hi: Math.round(Number(b.hi)), horizon", "replace": "{ point: 49, lo: Math.round(Number(b.lo)), hi: Math.round(Number(b.hi)), horizon", "removes": "the stored point's influence on the served value" },
+    { "id": "break.worker-boundary.lo", "route": "route.worker-boundary", "file": "worker/src/lookups.ts", "find": "{ point: Math.round(Number(b.point)), lo: Math.round(Number(b.lo)), hi: Math.round(Number(b.hi)), horizon", "replace": "{ point: Math.round(Number(b.point)), lo: 40, hi: Math.round(Number(b.hi)), horizon", "removes": "the stored lo's influence on the served value" },
+    { "id": "break.worker-boundary.decoder", "route": "route.worker-boundary", "file": "worker/src/lookups.ts", "find": "  const rows = made\n    .map((r) => obj(r.body))\n", "replace": "  const rows = made\n    .map(() => obj('{}'))\n", "removes": "the record body's decoding at the boundary" },
+    { "id": "break.privacy.journal-switch", "route": "route.privacy.journal-switch", "file": "worker/src/briefing.ts", "find": "if (switches[cat === 'usageEvents' ? 'usage' : cat] === false) return false", "replace": "if (false) return false", "removes": "the owner's switches from the access rule" },
+    { "id": "break.move-addition.tests", "route": "route.move-addition", "file": "src/repair/engine.ts", "find": "export const CATALOGUE_TESTS = liveMoves.reduce((n, m) => n + testsOfMove(m.id).length, 0)", "replace": "export const CATALOGUE_TESTS = 119", "removes": "the catalogue's influence on the count of tests" },
+    { "id": "break.move-addition.weight", "route": "route.move-addition", "file": "src/repair/engine.ts", "find": "this.allWeight = liveMoves.reduce((a, m) => a + weightOf(m.id) * testsOfMove(m.id).length, 0)", "replace": "this.allWeight = 27.65", "removes": "the catalogue's influence on the weights' sum" }
+  ]
+}

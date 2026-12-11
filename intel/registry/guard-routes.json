@@ -1,0 +1,67 @@
+{
+  "about": "Guard routes for S1 item 4 (the negative checker control). A weakened checker is a guard break: checker.good must stay green under it while the accepted negative fixtures fail by assertion.",
+  "routes": [
+    {
+      "id": "route.guard.checker-rules",
+      "source": [
+        "intel/tools/check.mjs"
+      ],
+      "chain": [
+        "check",
+        "runNegatives"
+      ],
+      "sink": "the accepted negative fixtures, each failing on its rule and subject",
+      "conditions": "fixtures obtained against the accepted digests",
+      "probe": {
+        "id": "probe.checker.negative",
+        "file": "intel/test/negative.test.mjs",
+        "describe": "checker.negative",
+        "config": "intel/vitest.config.mjs",
+        "mustStayGreen": [
+          "checker.good"
+        ]
+      },
+      "breaks": [
+        "break.check.c10-membership",
+        "break.check.c7-not-counted",
+        "break.check.c4-off",
+        "break.check.c7-skipped",
+        "break.check.c7-removal-tier",
+        "break.check.c1-alias",
+        "break.check.c5-off",
+        "break.check.c7-sha",
+        "break.check.c1-duplicate",
+        "break.check.c7-duplicate-probe",
+        "break.check.c7-remap",
+        "break.check.c10-growth",
+        "break.check.c10-not-needed",
+        "break.check.c7-no-break",
+        "break.check.negatives-rule-only"
+      ]
+    },
+    {
+      "id": "route.guard.fixture-set",
+      "source": [
+        "intel/fixtures/negative"
+      ],
+      "chain": [
+        "obtainFixtures"
+      ],
+      "sink": "the fixture set the gate runs",
+      "conditions": "none",
+      "probe": {
+        "id": "probe.checker.guard",
+        "file": "intel/test/negative.test.mjs",
+        "describe": "checker.guard",
+        "config": "intel/vitest.config.mjs",
+        "mustStayGreen": [
+          "checker.good"
+        ]
+      },
+      "breaks": [
+        "break.check.guard-digest",
+        "break.check.guard-padding"
+      ]
+    }
+  ]
+}

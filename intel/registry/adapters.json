@@ -1,0 +1,12 @@
+{
+  "adapters": [
+    {
+      "id": "adapter.worker.recordsOf",
+      "about": "worker/src/lookups.ts recordsOf(read, store, ...) yields RecordRow[] (worker/src/turso.ts, body: unknown). Decoded by obj(r.body), a row is the app's own Dexie row of the store named by the literal at argument 1.",
+      "function": "recordsOf",
+      "storeArg": 1,
+      "decoder": "obj",
+      "bodyField": "body"
+    }
+  ]
+}

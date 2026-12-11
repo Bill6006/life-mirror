@@ -25,3 +25,6 @@ worker/.bridge-key
 
 # The evidence library's local cache (P3): fetched abstracts, reader layouts and the impact map, never committed.
 library/.cache/
+
+# The Intelligence Registry's derived output (S1): rebuilt by intel/tools/extract.mjs, never committed.
+intel/out/

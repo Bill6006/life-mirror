@@ -1,0 +1,56 @@
+{
+  "about": "Protected routes for S1 (report-only). Each binds its source, boundary chain, sink, conditions, probe, breaks and release. A break counts only if the probe runs and fails by assertion. The release is the candidate the run report names; nothing here is promoted in S1.",
+  "routes": [
+    {
+      "id": "route.forecast-width",
+      "source": ["field:forecasts.lo", "field:forecasts.hi"],
+      "chain": ["fn:src/facts.ts#forecastFact", "fact value width", "fn:src/situations.ts#SITUATIONS[forecast-wide].test"],
+      "sink": "the selected line forecast-wide (fn:src/situations.ts#lineFor)",
+      "conditions": "actual is null; width at or over 30",
+      "probe": { "id": "probe.forecast-width", "file": "src/intel-probes/forecastWidth.test.ts", "describe": "probe.forecast-width" },
+      "breaks": ["break.forecast-width.fact", "break.forecast-width.threshold"]
+    },
+    {
+      "id": "route.direct-read",
+      "source": ["field:aims.archivedAt"],
+      "chain": ["table:aims", "fn:src/aimFlow.ts#activeAims"],
+      "sink": "the active aims returned by activeAims",
+      "conditions": "none",
+      "probe": { "id": "probe.direct-read", "file": "src/intel-probes/directRead.test.ts", "describe": "probe.direct-read" },
+      "breaks": ["break.direct-read.archived"]
+    },
+    {
+      "id": "route.worker-boundary",
+      "source": ["field:forecasts.point", "field:forecasts.lo"],
+      "chain": ["boundary:worker/src/turso.ts#RecordRow.body", "adapter.worker.recordsOf", "fn:worker/src/retrieval.ts#obj", "fn:worker/src/lookups.ts#forecastLookup"],
+      "sink": "the served fact forecasts.<date>.<block>.<horizon> (values point and lo, and its text)",
+      "conditions": "the lookup is permitted for the task",
+      "probe": { "id": "probe.worker-boundary", "file": "src/intel-probes/workerBoundary.test.ts", "describe": "probe.worker-boundary" },
+      "breaks": ["break.worker-boundary.point", "break.worker-boundary.lo", "break.worker-boundary.decoder"]
+    },
+    {
+      "id": "route.privacy.journal-switch",
+      "source": ["category journal"],
+      "chain": ["fn:worker/src/briefing.ts#permitted"],
+      "sink": "whether a writer may read the journal",
+      "conditions": "Claude's line and review alone, under the journal's own switch; never the free models, the coach or the skill coach",
+      "probe": {
+        "id": "probe.privacy.journal-switch",
+        "existing": true,
+        "cites": "worker/src/journalBrain.test.ts:93, the existing journal access test",
+        "file": "worker/src/journalBrain.test.ts",
+        "test": "who may read the journal Claude’s line and review alone, under its own switch; never the free models, the coach or the skill coach"
+      },
+      "breaks": ["break.privacy.journal-switch"]
+    },
+    {
+      "id": "route.move-addition",
+      "source": ["src/catalogue.json moves"],
+      "chain": ["fn:src/catalogue.ts#liveMoves", "config:src/repair/engine.ts#CATALOGUE_TESTS", "EngineB allWeight", "EngineB ratesOf"],
+      "sink": "each test's share of the error rate (alphaTest, ratesOf)",
+      "conditions": "IN_APP config; the Move is live (not proposed, parked or path-only)",
+      "probe": { "id": "probe.move-addition", "file": "src/intel-probes/moveAddition.test.ts", "describe": "probe.move-addition" },
+      "breaks": ["break.move-addition.tests", "break.move-addition.weight"]
+    }
+  ]
+}

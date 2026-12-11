@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "intel": "node intel/tools/brief.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json && tsc --noEmit -p worker/tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test",

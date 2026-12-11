@@ -1,0 +1,202 @@
+{
+  "cand": {
+    "aliases": [],
+    "breaksRun": {
+      "results": {
+        "break.lookup.a": "caught",
+        "break.lookup.b": "caught",
+        "break.size": "caught"
+      },
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "dispositions": {},
+    "edges": [
+      {
+        "declared": true,
+        "from": "field:widgets.size",
+        "kind": "reads",
+        "to": "fn:src/widgets.ts#read"
+      },
+      {
+        "declared": true,
+        "from": "boundary:worker/src/store.ts#Row.body",
+        "kind": "reads",
+        "provenance": "adapter:adapter.store",
+        "to": "fn:worker/src/lookup.ts#lookup"
+      },
+      {
+        "from": "boundary:worker/src/store.ts#Row.body",
+        "kind": "reads-unresolved",
+        "provenance": "unresolved:note",
+        "to": "fn:worker/src/lookup.ts#lookup"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "table:widgets",
+        "kind": "table"
+      },
+      {
+        "id": "field:widgets.size",
+        "kind": "field"
+      },
+      {
+        "id": "field:widgets.note",
+        "kind": "field"
+      },
+      {
+        "id": "fn:src/widgets.ts#read",
+        "kind": "callable"
+      },
+      {
+        "id": "boundary:worker/src/store.ts#Row.body",
+        "kind": "boundary"
+      },
+      {
+        "id": "fn:worker/src/lookup.ts#lookup",
+        "kind": "callable"
+      }
+    ],
+    "probeRun": {
+      "results": {
+        "probe.lookup": "passed",
+        "probe.size": "passed"
+      },
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "protectedBoundaries": [
+      "boundary:worker/src/store.ts#Row.body"
+    ],
+    "ratchet": [
+      "legacy.unknown.A",
+      "legacy.unknown.B"
+    ],
+    "removals": [],
+    "routes": [
+      {
+        "breaks": [
+          "break.size"
+        ],
+        "id": "route.size",
+        "probe": {
+          "id": "probe.size"
+        }
+      },
+      {
+        "breaks": [
+          "break.lookup.a",
+          "break.lookup.b"
+        ],
+        "id": "route.lookup",
+        "probe": {
+          "id": "probe.lookup"
+        }
+      }
+    ],
+    "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "uncovered": [
+      "legacy.unknown.A",
+      "legacy.unknown.B"
+    ]
+  },
+  "pred": {
+    "aliases": [],
+    "breaksRun": {
+      "results": {
+        "break.lookup.a": "caught",
+        "break.lookup.b": "caught",
+        "break.size": "caught"
+      },
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "dispositions": {},
+    "edges": [
+      {
+        "declared": true,
+        "from": "field:widgets.size",
+        "kind": "reads",
+        "to": "fn:src/widgets.ts#read"
+      },
+      {
+        "declared": true,
+        "from": "boundary:worker/src/store.ts#Row.body",
+        "kind": "reads",
+        "provenance": "adapter:adapter.store",
+        "to": "fn:worker/src/lookup.ts#lookup"
+      },
+      {
+        "from": "boundary:worker/src/store.ts#Row.body",
+        "kind": "reads-unresolved",
+        "provenance": "unresolved:note",
+        "to": "fn:worker/src/lookup.ts#lookup"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "table:widgets",
+        "kind": "table"
+      },
+      {
+        "id": "field:widgets.size",
+        "kind": "field"
+      },
+      {
+        "id": "field:widgets.note",
+        "kind": "field"
+      },
+      {
+        "id": "fn:src/widgets.ts#read",
+        "kind": "callable"
+      },
+      {
+        "id": "boundary:worker/src/store.ts#Row.body",
+        "kind": "boundary"
+      },
+      {
+        "id": "fn:worker/src/lookup.ts#lookup",
+        "kind": "callable"
+      }
+    ],
+    "probeRun": {
+      "results": {
+        "probe.lookup": "passed",
+        "probe.size": "passed"
+      },
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "protectedBoundaries": [
+      "boundary:worker/src/store.ts#Row.body"
+    ],
+    "ratchet": [
+      "legacy.unknown.A",
+      "legacy.unknown.B"
+    ],
+    "removals": [],
+    "routes": [
+      {
+        "breaks": [
+          "break.size"
+        ],
+        "id": "route.size",
+        "probe": {
+          "id": "probe.size"
+        }
+      },
+      {
+        "breaks": [
+          "break.lookup.a",
+          "break.lookup.b"
+        ],
+        "id": "route.lookup",
+        "probe": {
+          "id": "probe.lookup"
+        }
+      }
+    ],
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "uncovered": [
+      "legacy.unknown.A",
+      "legacy.unknown.B"
+    ]
+  }
+}

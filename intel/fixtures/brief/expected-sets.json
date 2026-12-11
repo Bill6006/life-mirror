@@ -1,0 +1,10 @@
+{
+  "about": "The three sets of each S1 brief task, by digest, as computed on the builder’s machine. CI recomputes them on Ubuntu and must match.",
+  "base": "809422ea1119ed49e8cc6399a61be528145d8a5f",
+  "digests": {
+    "task.forecast-width": "sha256:05c62171d52ea4d86d2db9a86a3af534c7af2d9b49cdd09d0c7daa37e154e9e4",
+    "task.move-addition": "sha256:39967d73d4d7a656f1f82a110c59e15fb915e64e9306dea96eca38d268d8c3bc",
+    "task.new-variable": "sha256:febfdc70b20d7ee9e6e4d4fd2c62b4996d3da4acec7445c00a9b4a9857690bc7",
+    "task.unknown-input": "sha256:4e2306ee4694d44b92a2d866063ec31167329d59b82a8972b13d2b8aeeacaaf2"
+  }
+}

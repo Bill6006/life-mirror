@@ -1,0 +1,15 @@
+{
+  "about": "Content inputs and their consumers. The import walk cannot see a runtime URL: the Worker reads both files from main (CATALOGUE_URL, LIBRARY_URL), so a push changes the Brain's inputs with no deploy. The seeds start a brief's impact closure.",
+  "inputs": {
+    "src/catalogue.json": {
+      "consumers": ["src/catalogue.ts (import; liveMoves is set when the module loads)", "worker/src/retrieval.ts loadCatalogue (runtime URL, read from main)"],
+      "seeds": ["fn:src/catalogue.ts#<module>", "fn:src/catalogue.ts#moveById", "fn:src/catalogue.ts#hasMove", "fn:worker/src/retrieval.ts#loadCatalogue"],
+      "reachesWithoutDeploy": true
+    },
+    "src/library.json": {
+      "consumers": ["worker/src/library.ts loadLibrary (runtime URL, read from main)", "worker/src/library.ts retrieve and cardLines (the model-facing card list)"],
+      "seeds": ["fn:worker/src/library.ts#loadLibrary", "fn:worker/src/library.ts#retrieve", "fn:worker/src/library.ts#cardLines"],
+      "reachesWithoutDeploy": true
+    }
+  }
+}

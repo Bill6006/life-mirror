@@ -1,0 +1,373 @@
+{
+  "fixtures": [
+    {
+      "about": "a duplicate node ID",
+      "id": "N01",
+      "patch": [
+        {
+          "op": "add",
+          "path": "nodes",
+          "value": {
+            "id": "field:widgets.size",
+            "kind": "field"
+          }
+        }
+      ],
+      "rule": "C1",
+      "subject": "field:widgets.size"
+    },
+    {
+      "about": "an alias without a target",
+      "id": "N02",
+      "patch": [
+        {
+          "op": "add",
+          "path": "aliases",
+          "value": {
+            "from": "field:widgets.old",
+            "to": "field:widgets.gone"
+          }
+        }
+      ],
+      "rule": "C1",
+      "subject": "field:widgets.old"
+    },
+    {
+      "about": "an edge to no node",
+      "id": "N03",
+      "patch": [
+        {
+          "op": "add",
+          "path": "edges",
+          "value": {
+            "from": "field:widgets.ghost",
+            "kind": "reads",
+            "to": "fn:src/widgets.ts#read"
+          }
+        }
+      ],
+      "rule": "C1",
+      "subject": "field:widgets.ghost reads fn:src/widgets.ts#read"
+    },
+    {
+      "about": "a new unresolved read at a protected boundary",
+      "id": "N04",
+      "patch": [
+        {
+          "op": "add",
+          "path": "edges",
+          "value": {
+            "from": "boundary:worker/src/store.ts#Row.body",
+            "kind": "reads-unresolved",
+            "provenance": "unresolved:size",
+            "to": "fn:worker/src/lookup.ts#lookup"
+          }
+        }
+      ],
+      "rule": "C4",
+      "subject": "boundary:worker/src/store.ts#Row.body reads-unresolved fn:worker/src/lookup.ts#lookup unresolved:size"
+    },
+    {
+      "about": "a declared edge disappeared",
+      "id": "N05",
+      "patch": [
+        {
+          "match": {
+            "from": "field:widgets.size",
+            "kind": "reads"
+          },
+          "op": "remove",
+          "path": "edges"
+        }
+      ],
+      "rule": "C5",
+      "subject": "field:widgets.size reads fn:src/widgets.ts#read"
+    },
+    {
+      "about": "a red probe",
+      "id": "N06",
+      "patch": [
+        {
+          "op": "set",
+          "path": "probeRun/results/probe.size",
+          "value": "failed"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.size"
+    },
+    {
+      "about": "a skipped probe",
+      "id": "N07",
+      "patch": [
+        {
+          "op": "set",
+          "path": "probeRun/results/probe.size",
+          "value": "skipped"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.size"
+    },
+    {
+      "about": "a probe run with .only",
+      "id": "N08",
+      "patch": [
+        {
+          "op": "set",
+          "path": "probeRun/results/probe.size",
+          "value": "only"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.size"
+    },
+    {
+      "about": "a todo probe",
+      "id": "N09",
+      "patch": [
+        {
+          "op": "set",
+          "path": "probeRun/results/probe.size",
+          "value": "todo"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.size"
+    },
+    {
+      "about": "a probe missing from the run",
+      "id": "N10",
+      "patch": [
+        {
+          "op": "unset",
+          "path": "probeRun/results/probe.size"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.size"
+    },
+    {
+      "about": "a break that did not fail by assertion",
+      "id": "N11",
+      "patch": [
+        {
+          "op": "set",
+          "path": "breaksRun/results/break.lookup.b",
+          "value": "not-counted"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.lookup"
+    },
+    {
+      "about": "a break the probe missed",
+      "id": "N12",
+      "patch": [
+        {
+          "op": "set",
+          "path": "breaksRun/results/break.lookup.a",
+          "value": "missed"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.lookup"
+    },
+    {
+      "about": "a base route removed without a removal record",
+      "id": "N13",
+      "patch": [
+        {
+          "match": {
+            "id": "route.lookup"
+          },
+          "op": "remove",
+          "path": "routes"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.lookup"
+    },
+    {
+      "about": "a base route removed with a removal record below T3",
+      "id": "N14",
+      "patch": [
+        {
+          "match": {
+            "id": "route.lookup"
+          },
+          "op": "remove",
+          "path": "routes"
+        },
+        {
+          "op": "add",
+          "path": "removals",
+          "value": {
+            "id": "route.lookup",
+            "tier": "T2"
+          }
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.lookup"
+    },
+    {
+      "about": "a remapped probe",
+      "id": "N15",
+      "patch": [
+        {
+          "match": {
+            "id": "route.size"
+          },
+          "op": "remove",
+          "path": "routes"
+        },
+        {
+          "op": "add",
+          "path": "routes",
+          "value": {
+            "breaks": [
+              "break.size"
+            ],
+            "id": "route.size",
+            "probe": {
+              "id": "probe.size.other"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "probeRun/results/probe.size.other",
+          "value": "passed"
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.size"
+    },
+    {
+      "about": "a duplicated probe",
+      "id": "N16",
+      "patch": [
+        {
+          "op": "add",
+          "path": "routes",
+          "value": {
+            "breaks": [
+              "break.size"
+            ],
+            "id": "route.extra",
+            "probe": {
+              "id": "probe.size"
+            }
+          }
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.extra"
+    },
+    {
+      "about": "a route without a break",
+      "id": "N17",
+      "patch": [
+        {
+          "match": {
+            "id": "route.size"
+          },
+          "op": "remove",
+          "path": "routes"
+        },
+        {
+          "op": "add",
+          "path": "routes",
+          "value": {
+            "breaks": [],
+            "id": "route.size",
+            "probe": {
+              "id": "probe.size"
+            }
+          }
+        }
+      ],
+      "rule": "C7",
+      "subject": "route.size"
+    },
+    {
+      "about": "results tied to another SHA",
+      "id": "N18",
+      "patch": [
+        {
+          "op": "set",
+          "path": "probeRun/sha",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "rule": "C7",
+      "subject": "probeRun"
+    },
+    {
+      "about": "swapped debt: B replaced by C at equal size",
+      "id": "N19",
+      "patch": [
+        {
+          "match": {
+            "v": "legacy.unknown.B"
+          },
+          "op": "remove",
+          "path": "ratchet"
+        },
+        {
+          "op": "add",
+          "path": "ratchet",
+          "value": "legacy.unknown.C"
+        },
+        {
+          "match": {
+            "v": "legacy.unknown.B"
+          },
+          "op": "remove",
+          "path": "uncovered"
+        },
+        {
+          "op": "add",
+          "path": "uncovered",
+          "value": "legacy.unknown.C"
+        }
+      ],
+      "rule": "C10",
+      "subject": "legacy.unknown.C"
+    },
+    {
+      "about": "ratchet growth",
+      "id": "N20",
+      "patch": [
+        {
+          "op": "add",
+          "path": "ratchet",
+          "value": "legacy.unknown.D"
+        },
+        {
+          "op": "add",
+          "path": "uncovered",
+          "value": "legacy.unknown.D"
+        }
+      ],
+      "rule": "C10",
+      "subject": "ratchet"
+    },
+    {
+      "about": "a ratchet entry no longer needed",
+      "id": "N21",
+      "patch": [
+        {
+          "match": {
+            "v": "legacy.unknown.B"
+          },
+          "op": "remove",
+          "path": "uncovered"
+        }
+      ],
+      "rule": "C10",
+      "subject": "legacy.unknown.B"
+    }
+  ]
+}

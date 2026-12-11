@@ -1,0 +1,85 @@
+{
+  "about": "S1 item 8: the three planned tasks and one unknown or missing-input case, each an invented change to the S1 base commit, with its reviewed answer key of mandatory facts. The three tasks are the builder's choice: the forecast-width rule, a Move addition, a new recorded variable. The keys were written by the builder from the source and are to be reviewed independently.",
+  "base": "809422ea1119ed49e8cc6399a61be528145d8a5f",
+  "tasks": [
+    {
+      "id": "task.forecast-width",
+      "about": "Change the forecast-width rule: the wide-forecast line at 25 points of width instead of 30.",
+      "changes": [{ "kind": "replace", "path": "src/situations.ts", "find": "(num(x, 'width') ?? 0) >= 30 && ", "replace": "(num(x, 'width') ?? 0) >= 25 && " }],
+      "learning": false,
+      "key": [
+        { "kind": "privacy-route", "id": "none" },
+        { "kind": "protected-route", "id": "route.forecast-width" },
+        { "kind": "learning-diff", "id": "none" },
+        { "kind": "release-target", "id": "app" },
+        { "kind": "evidence-age", "id": "graph" },
+        { "kind": "required-test", "id": "probe.forecast-width" },
+        { "kind": "required-test", "id": "break.forecast-width.fact" },
+        { "kind": "required-test", "id": "break.forecast-width.threshold" },
+        { "kind": "private-context", "id": "unavailable" }
+      ],
+      "status": ["complete", "paged"]
+    },
+    {
+      "id": "task.move-addition",
+      "about": "Add one invented live Move to the catalogue.",
+      "changes": [
+        {
+          "kind": "add-move",
+          "move": { "id": "intel-brief-invented-move", "name": "Invented move for the brief", "family": "ending", "what": "Invented; never shipped.", "source": { "who": "Invented", "what": "Invented", "year": 2026, "strength": "moderate" }, "minutes": 5, "effort": "low", "needs": [], "targets": [{ "reading": "mood", "direction": "up", "window": "laterToday" }], "conflicts": [], "replaces": [], "countsToward": [], "when": ["evening"], "tags": { "ingredients": ["short"], "reward": [], "intensity": "low" }, "costToAssign": "low", "prior": { "effect": 0.3, "note": "Invented." } }
+        }
+      ],
+      "learning": true,
+      "key": [
+        { "kind": "privacy-route", "id": "none" },
+        { "kind": "protected-route", "id": "route.move-addition" },
+        { "kind": "learning-diff", "id": "T3" },
+        { "kind": "release-target", "id": "content" },
+        { "kind": "evidence-age", "id": "graph" },
+        { "kind": "required-test", "id": "probe.move-addition" },
+        { "kind": "required-test", "id": "break.move-addition.tests" },
+        { "kind": "required-test", "id": "break.move-addition.weight" },
+        { "kind": "required-test", "id": "learning diff against both baselines" },
+        { "kind": "private-context", "id": "unavailable" }
+      ],
+      "status": ["complete", "paged"]
+    },
+    {
+      "id": "task.new-variable",
+      "about": "Record a new variable: minutes on a screen, kept on a check-in, written and read by a new module.",
+      "changes": [
+        { "kind": "replace", "path": "src/db.ts", "find": "  /** When the check-in was first opened. */", "replace": "  /** Invented for the S1 brief evaluation: minutes on a screen. */\n  screenMinutes?: number | null\n  /** When the check-in was first opened. */" },
+        { "kind": "write", "path": "src/screenTime.ts", "content": "import { db, type CheckIn } from './db'\n\n// Invented for the S1 brief evaluation; never shipped.\n\nexport async function recordScreen(id: number, minutes: number): Promise<void> {\n  await db.checkins.update(id, { screenMinutes: minutes })\n}\n\nexport function screenOf(c: CheckIn): number | null {\n  return c.screenMinutes ?? null\n}\n" }
+      ],
+      "learning": false,
+      "key": [
+        { "kind": "privacy-route", "id": "none" },
+        { "kind": "learning-diff", "id": "none" },
+        { "kind": "new-node", "id": "field:checkins.screenMinutes" },
+        { "kind": "release-target", "id": "app" },
+        { "kind": "evidence-age", "id": "graph" },
+        { "kind": "private-context", "id": "unavailable" }
+      ],
+      "status": ["complete", "paged"]
+    },
+    {
+      "id": "task.unknown-input",
+      "about": "A missing input and an unknown read: a Worker var changes (not extracted), and a new Worker read takes its store from a parameter, so the generic body stays unresolved.",
+      "changes": [
+        { "kind": "replace", "path": "worker/wrangler.toml", "find": "BRIEF_HOUR = \"5\"", "replace": "BRIEF_HOUR = \"6\"" },
+        { "kind": "write", "path": "worker/src/extraRead.ts", "content": "import { obj, recordsOf, type ReadTally } from './retrieval'\nimport type { Store } from './turso'\n\n// Invented for the S1 brief evaluation; never shipped. The store is a parameter, so no adapter applies.\n\nexport async function extraRead(store: Store, tally: ReadTally, which: string): Promise<number[]> {\n  const rows = await recordsOf({ store, tally }, which)\n  return rows.map((r) => Number(obj(r.body).minutes))\n}\n" }
+      ],
+      "learning": false,
+      "key": [
+        { "kind": "privacy-route", "id": "none" },
+        { "kind": "learning-diff", "id": "none" },
+        { "kind": "unresolved-input", "id": "worker/wrangler.toml" },
+        { "kind": "unresolved", "id": "boundary:worker/src/turso.ts#RecordRow.body -> fn:worker/src/extraRead.ts#extraRead" },
+        { "kind": "release-target", "id": "worker" },
+        { "kind": "evidence-age", "id": "graph" },
+        { "kind": "private-context", "id": "unavailable" }
+      ],
+      "status": ["incomplete"]
+    }
+  ]
+}

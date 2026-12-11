@@ -1,0 +1,141 @@
+{
+  "about": "Weakened checkers and a weakened guard, each a patch to intel/tools/check.mjs.",
+  "breaks": [
+    {
+      "id": "break.check.c10-membership",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (!before.has(x)) out.push(",
+      "replace": "if (false) out.push(",
+      "removes": "C10 membership: swapped debt at equal size passes"
+    },
+    {
+      "id": "break.check.c7-not-counted",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (v !== 'caught') out.push(",
+      "replace": "if (v !== 'caught' && v !== 'not-counted') out.push(",
+      "removes": "C7 accepts a break that did not fail by assertion"
+    },
+    {
+      "id": "break.check.c4-off",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (e.kind !== 'reads-unresolved' || !prot.has(e.from)) continue",
+      "replace": "if (true) continue",
+      "removes": "C4 never looks at unresolved reads"
+    },
+    {
+      "id": "break.check.c7-skipped",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "else if (res !== 'passed')",
+      "replace": "else if (res === 'failed')",
+      "removes": "C7 lets a skipped, .only or todo probe pass"
+    },
+    {
+      "id": "break.check.c7-removal-tier",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (!rem || rem.tier !== 'T3')",
+      "replace": "if (!rem)",
+      "removes": "C7 accepts a removal record below T3"
+    },
+    {
+      "id": "break.check.c1-alias",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (!seen.has(a.to))",
+      "replace": "if (false)",
+      "removes": "C1 accepts an alias without a target"
+    },
+    {
+      "id": "break.check.c5-off",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "pred.edges.filter((e) => e.declared && !now.has(edgeKey(e)))",
+      "replace": "pred.edges.filter(() => false)",
+      "removes": "C5 never finds a lost edge"
+    },
+    {
+      "id": "break.check.c7-sha",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (runSha !== cand.sha)",
+      "replace": "if (runSha === undefined)",
+      "removes": "C7 accepts results tied to another SHA"
+    },
+    {
+      "id": "break.check.c1-duplicate",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "else if (seen.has(n.id))",
+      "replace": "else if (false)",
+      "removes": "C1 accepts a duplicate ID"
+    },
+    {
+      "id": "break.check.c7-duplicate-probe",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (probes.has(id))",
+      "replace": "if (false)",
+      "removes": "C7 accepts one probe for two routes"
+    },
+    {
+      "id": "break.check.c7-remap",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (was && was.probe?.id !== id)",
+      "replace": "if (false)",
+      "removes": "C7 accepts a remapped probe"
+    },
+    {
+      "id": "break.check.c10-growth",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (cand.ratchet.length > pred.ratchet.length)",
+      "replace": "if (false)",
+      "removes": "C10 accepts growth"
+    },
+    {
+      "id": "break.check.c10-not-needed",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (!needed.has(x))",
+      "replace": "if (false)",
+      "removes": "C10 keeps an entry no longer needed"
+    },
+    {
+      "id": "break.check.c7-no-break",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "if (!r.breaks?.length)",
+      "replace": "if (false)",
+      "removes": "C7 accepts a route without a break"
+    },
+    {
+      "id": "break.check.negatives-rule-only",
+      "route": "route.guard.checker-rules",
+      "file": "intel/tools/check.mjs",
+      "find": "const hit = r.failures.some((x) => x.rule === f.rule && x.subject === f.subject)",
+      "replace": "const hit = r.failures.some((x) => x.rule === f.rule)",
+      "removes": "the negative run accepts the right rule on the wrong subject"
+    },
+    {
+      "id": "break.check.guard-digest",
+      "route": "route.guard.fixture-set",
+      "file": "intel/tools/check.mjs",
+      "find": "else if (digestOf(f) !== digest)",
+      "replace": "else if (false)",
+      "removes": "the guard uses a fixture the candidate changed"
+    },
+    {
+      "id": "break.check.guard-padding",
+      "route": "route.guard.fixture-set",
+      "file": "intel/tools/check.mjs",
+      "find": "for (const f of offered) if (!(f.id in accepted))",
+      "replace": "for (const f of offered) if (false)",
+      "removes": "the guard uses a fixture the accepted set lacks"
+    }
+  ]
+}

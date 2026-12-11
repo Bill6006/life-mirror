@@ -1,0 +1,83 @@
+# The Intelligence Registry's S1 checks (report-only). Runs on the intel-s1 branch only: it builds nothing,
+# deploys nothing and uses no secret. It recomputes on Ubuntu what S1 shows on Windows: the derived hashes
+# (and their extraction time, a measurement), the brief's three sets for each task, the registry's tests,
+# the probes and every break.
+name: intel-s1
+
+on:
+  push:
+    branches: [intel-s1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intel-s1
+  cancel-in-progress: true
+
+jobs:
+  s1:
+    if: github.ref == 'refs/heads/intel-s1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The learning diff and the briefs extract trees at the S1 base commit.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Determinism (item 1) - two extractions, hashes against Windows, timed
+        run: |
+          for i in 1 2; do
+            start=$(date +%s%N)
+            node intel/tools/extract.mjs --out intel/out/derived-$i > /dev/null
+            end=$(date +%s%N)
+            echo "extraction run $i: $(( (end - start) / 1000000 )) ms" | tee -a intel/out/timing.txt
+          done
+          cmp intel/out/derived-1/HASHES.txt intel/out/derived-2/HASHES.txt
+          echo "Ubuntu:"; cat intel/out/derived-1/HASHES.txt
+          echo "Windows:"; cat intel/fixtures/determinism/windows-HASHES.txt
+          diff intel/fixtures/determinism/windows-HASHES.txt intel/out/derived-1/HASHES.txt
+
+      - name: The brief's three sets (item 8), recomputed
+        run: node intel/tools/brief-eval.mjs --sets-only
+
+      - name: Registry tests
+        run: npx vitest run -c intel/vitest.config.mjs
+
+      - name: Probes, 20 runs
+        run: |
+          pass=0
+          for i in $(seq 1 20); do
+            if npx vitest run src/intel-probes worker/src/journalBrain.test.ts --reporter=dot > /dev/null 2>&1; then pass=$((pass + 1)); fi
+          done
+          echo "probe runs passed: $pass of 20"
+          test "$pass" -eq 20
+
+      - name: Every break (items 3 and 4)
+        run: |
+          node intel/tools/breaks.mjs --all
+          node intel/tools/breaks.mjs --routes intel/registry/guard-routes.json --breaks intel/registry/guard-breaks.json --out intel/out/guard-breaks --all
+          git diff --exit-code
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: intel-s1-evidence
+          path: |
+            intel/out/timing.txt
+            intel/out/derived-1/HASHES.txt
+            intel/out/brief-eval/summary.json
+            intel/out/breaks/summary.json
+            intel/out/guard-breaks/summary.json
+          if-no-files-found: warn
