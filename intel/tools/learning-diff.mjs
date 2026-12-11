@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { copyWorking } from '../lib/tree.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '..', '..')
@@ -61,6 +62,23 @@ export function extractTree(commit, dir, changes = [], root = ROOT) {
   applyChanges(dir, changes)
   copyFileSync(join(HERE, 'learning-measure.mjs'), join(dir, 'intel-measure.mjs'))
   return { commit, dir, changes }
+}
+
+/** Copies a working tree's own src and worker/src (uncommitted edits included) into `dir`, and the measure in. */
+export function workingTree(root, dir) {
+  copyWorking(root, dir, ['src', 'worker/src'])
+  copyFileSync(join(HERE, 'learning-measure.mjs'), join(dir, 'intel-measure.mjs'))
+  return { dir }
+}
+
+/** One line for a brief: the tier, its reasons, the totals and the largest drift. */
+export function summarize(d) {
+  const p = d.vsPredecessor
+  const w = p.denominators.allWeight
+  return {
+    tier: d.tier,
+    summary: `${d.tier} (${d.reasons.join(', ')}): ${p.moves.live.base}→${p.moves.live.cand} live Moves, ${p.tests.count.base}→${p.tests.count.cand} tests, weight ${w.base.toFixed(2)}→${w.cand.toFixed(2)}; largest allowance drift ${(100 * p.maxRelativeDrift).toFixed(2)}% against the predecessor and the last qualified baseline alike.`,
+  }
 }
 
 /** Runs the measure in its own process, in the tree, with vite-node. */

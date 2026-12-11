@@ -103,3 +103,19 @@ describe('binding', () => {
     expect(setsDigest(r)).toBe(byId('task.forecast-width').setsDigest)
   })
 })
+
+describe('the command line', () => {
+  it('runs the learning diff itself when learner inputs change, so the Move brief states it and is not incomplete', async () => {
+    const out = join(ROOT, 'intel/out/brief-eval/cli-move')
+    rmSync(out, { recursive: true, force: true })
+    const root = join(ROOT, 'intel/out/trees/task.move-addition')
+    const args = [join(ROOT, 'intel/tools/brief.mjs'), '--root', root, '--base', loadTasks().base, '--out', out, 'brief']
+    const stdout = await new Promise((done, fail) => execFile(process.execPath, args, { cwd: ROOT, maxBuffer: 16 * 1024 * 1024 }, (e, o, er) => (e ? fail(new Error(`${e.message}\n${er}`)) : done(o))))
+    expect(stdout).toContain('96→97 live Moves, 119→120 tests, weight 27.65→27.95')
+    const cur = JSON.parse(readFileSync(join(out, 'current.json'), 'utf8'))
+    const r = JSON.parse(readFileSync(join(out, cur.file), 'utf8'))
+    expect(r.mandatory.find((f) => f.kind === 'learning-diff')).toMatchObject({ id: 'T3' })
+    expect(r.status).not.toBe('incomplete')
+    expect(setsDigest(r)).toBe(byId('task.move-addition').setsDigest)
+  }, 240_000)
+})

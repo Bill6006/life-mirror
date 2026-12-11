@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { canonical, digestOf, sha256 } from '../lib/canonical.mjs'
 import { git, materialize, TREE_PATHS } from '../lib/tree.mjs'
 import { extract, ROOT } from './extract.mjs'
+import { extractTree, learningDiff, measure, summarize, workingTree } from './learning-diff.mjs'
 
 export const TOOL_VERSION = 1
 export const PAGE_BYTES = 6000
@@ -433,7 +434,15 @@ function main(argv) {
   const [cmd = 'brief', ...rest] = argv
   const current = join(out, 'current.json')
   if (cmd === 'brief') {
-    const r = computeBrief({ repo, root, base, intents: rest })
+    let r = computeBrief({ repo, root, base, intents: rest })
+    // Learner inputs changed: run the learning diff in independent processes (the accepted tree against this one),
+    // then brief again with its summary. The last qualified baseline is the accepted one until qualification moves it.
+    if (r.mandatory.some((f) => f.kind === 'learning-diff' && f.id === 'not-run')) {
+      const trees = join(out, 'trees')
+      const q = measure(extractTree(base, join(trees, 'accepted'), []).dir)
+      const c = measure(workingTree(root, join(trees, 'candidate')).dir)
+      r = computeBrief({ repo, root, base, intents: rest, learning: summarize(learningDiff(c, { predecessor: q, qualified: q })) })
+    }
     const d = digestOf(r.bound)
     writeFileSync(join(out, `${d.slice(7, 23)}.json`), canonical(r))
     writeFileSync(current, canonical({ digest: d, file: `${d.slice(7, 23)}.json` }))

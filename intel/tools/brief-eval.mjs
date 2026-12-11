@@ -12,7 +12,7 @@ import { canonical } from '../lib/canonical.mjs'
 import { materialize } from '../lib/tree.mjs'
 import { computeBrief, logRead, setsDigest, setsOf, tokensOf, usage } from './brief.mjs'
 import { ROOT } from './extract.mjs'
-import { extractTree, learningDiff, measure } from './learning-diff.mjs'
+import { extractTree, learningDiff, measure, summarize } from './learning-diff.mjs'
 
 export const TASKS_FILE = join(ROOT, 'intel/fixtures/brief/tasks.json')
 export const EXPECTED_FILE = join(ROOT, 'intel/fixtures/brief/expected-sets.json')
@@ -23,13 +23,7 @@ export const loadTasks = () => JSON.parse(readFileSync(TASKS_FILE, 'utf8'))
 function learningSummary(base, task, out) {
   const q = measure(extractTree(base, join(out, 'learn-base'), []).dir)
   const c = measure(extractTree(base, join(out, `learn-${task.id}`), task.changes.filter((x) => x.kind === 'add-move' || x.kind === 'edit-card')).dir)
-  const d = learningDiff(c, { predecessor: q, qualified: q })
-  const p = d.vsPredecessor
-  const w = p.denominators.allWeight
-  return {
-    tier: d.tier,
-    summary: `${d.tier} (${d.reasons.join(', ')}): ${p.moves.live.base}→${p.moves.live.cand} live Moves, ${p.tests.count.base}→${p.tests.count.cand} tests, weight ${w.base.toFixed(2)}→${w.cand.toFixed(2)}; largest allowance drift ${(100 * p.maxRelativeDrift).toFixed(2)}% against the predecessor and the last qualified baseline alike.`,
-  }
+  return summarize(learningDiff(c, { predecessor: q, qualified: q }))
 }
 
 /**

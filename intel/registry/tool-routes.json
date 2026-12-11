@@ -151,7 +151,8 @@
       "breaks": [
         "break.tool.brief-tree-binding",
         "break.tool.brief-paged-complete",
-        "break.tool.brief-wrangler-harmless"
+        "break.tool.brief-wrangler-harmless",
+        "break.tool.brief-cli-learning"
       ]
     },
     {

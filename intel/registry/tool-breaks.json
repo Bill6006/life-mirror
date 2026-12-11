@@ -152,6 +152,14 @@
       "find": "for (const t of kept) if (t.status !== 'passed') reasons.push(",
       "replace": "for (const t of kept) if (false) reasons.push(",
       "removes": "good input kept green under a weakened checker"
+    },
+    {
+      "id": "break.tool.brief-cli-learning",
+      "route": "route.tool.brief",
+      "file": "intel/tools/brief.mjs",
+      "find": "if (r.mandatory.some((f) => f.kind === 'learning-diff' && f.id === 'not-run')) {",
+      "replace": "if (false) {",
+      "removes": "the command line's own learning diff"
     }
   ]
 }
